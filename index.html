@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoMind AI — All-in-One Green Center Monitoring</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #F4F7F5;
+      --bg-sidebar: #FFFFFF;
+      --primary: #4D9078;
+      --primary-light: #E1EDE6;
+      --primary-dark: #2E5C4B;
+      --accent: #76C893;
+      --secondary: #6BA3BE;
+      --warm: #E09F5A;
+    }
+
+    /* Variasi Tema Warna Soft */
+    [data-theme="lavender"] {
+      --bg-main: #F6F5FA;
+      --primary: #7E6BB0;
+      --primary-light: #EBE7F6;
+      --primary-dark: #4B3D73;
+      --accent: #A594D1;
+      --secondary: #6BA3BE;
+      --warm: #E29578;
+    }
+
+    [data-theme="peach"] {
+      --bg-main: #FAF6F3;
+      --primary: #C87D65;
+      --primary-light: #F6E6E0;
+      --primary-dark: #7A4434;
+      --accent: #E2A08A;
+      --secondary: #7A9E9F;
+      --warm: #E0B15A;
+    }
+
+    [data-theme="sky"] {
+      --bg-main: #F2F7FA;
+      --primary: #4E89AE;
+      --primary-light: #DFEEF7;
+      --primary-dark: #29526D;
+      --accent: #7EB6D9;
+      --secondary: #6BBF99;
+      --warm: #E09F5A;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-main);
+      color: #2D3734;
+      transition: background-color 0.35s ease;
+    }
+
+    .theme-text-primary { color: var(--primary); }
+    .theme-text-dark { color: var(--primary-dark); }
+    .theme-bg-primary { background-color: var(--primary); }
+    .theme-bg-light { background-color: var(--primary-light); }
+    .theme-border-light { border-color: var(--primary-light); }
+
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      box-shadow: 0 10px 28px -10px rgba(45, 55, 52, 0.06);
+      border-radius: 1.25rem;
+    }
+
+    .nav-btn.active {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.45; }
+    }
+    .live-pulse {
+      animation: pulse-dot 2s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+  </style>
+</head>
+<body class="antialiased" data-theme="sage">
+
+  <div class="flex min-h-screen">
+    
+    <!-- MOBILE OVERLAY -->
+    <div id="mobile-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/20 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <aside id="sidebar" class="w-68 bg-white border-r border-gray-100 flex flex-col justify-between p-5 fixed h-full z-40 -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div>
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between mb-8 px-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl theme-bg-primary flex items-center justify-center text-white shadow-sm transition-colors">
+              <i data-lucide="leaf" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-lg tracking-tight theme-text-dark leading-none">EcoMind AI</h1>
+              <span class="text-[11px] font-medium text-gray-400">Green Center OS v4</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden text-gray-400 hover:text-gray-600">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Daftar Menu Real-Time -->
+        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 px-3 mb-2.5">Menu Utama</p>
+        <nav class="space-y-1.5">
+          <button onclick="switchMenu('beranda', this)" class="nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-all">
+            <span class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Beranda Overview</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-pulse"></span>
+          </button>
+
+          <button onclick="switchMenu('energi', this)" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-all">
+            <span class="flex items-center gap-3"><i data-lucide="sun" class="w-4 h-4"></i> Energi & Solar Grid</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full theme-bg-light theme-text-dark font-semibold">142kW</span>
+          </button>
+
+          <button onclick="switchMenu('mikroklimat', this)" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-all">
+            <span class="flex items-center gap-3"><i data-lucide="wind" class="w-4 h-4"></i> Udara & Mikroklimat</span>
+          </button>
+
+          <button onclick="switchMenu('ai-control', this)" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-all">
+            <span class="flex items-center gap-3"><i data-lucide="cpu" class="w-4 h-4"></i> AI Neural Control</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 font-bold">AUTO</span>
+          </button>
+
+          <button onclick="switchMenu('laporan', this)" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-all">
+            <span class="flex items-center gap-3"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Log & Laporan Emisi</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Panel Kontrol Stream Real-Time -->
+      <div class="rounded-2xl p-4 theme-bg-light transition-colors">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold theme-text-dark">Internal AI Engine</span>
+          <span id="stream-status-text" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white theme-text-dark">LIVE 2.5s</span>
+        </div>
+        <p class="text-[11px] text-gray-600 leading-relaxed mb-3">Telemetri sensor berjalan mandiri di browser.</p>
+        <button onclick="toggleStream()" id="btn-toggle-stream" class="w-full py-2 px-3 bg-white hover:opacity-90 theme-text-dark rounded-xl text-xs font-bold shadow-2xs transition flex items-center justify-center gap-2">
+          <i data-lucide="pause" class="w-3.5 h-3.5"></i> Jeda Pembaruan
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 lg:ml-68 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full">
+      
+      <!-- TOPBAR & PALET WARNA SOFT -->
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white border border-gray-100 text-gray-600">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 id="header-title" class="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight">Beranda Overview</h2>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-gray-100 theme-text-primary shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full theme-bg-primary live-pulse"></span> Real-Time
+              </span>
+            </div>
+            <p id="header-subtitle" class="text-xs sm:text-sm text-gray-500 mt-0.5">Ringkasan ekosistem hijau, efisiensi energi & sensor AI terpadu.</p>
+          </div>
+        </div>
+
+        <!-- Pemilih Tema Warna Soft & Jam -->
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Theme Switcher -->
+          <div class="bg-white px-3 py-1.5 rounded-xl border border-gray-100 flex items-center gap-2 shadow-2xs">
+            <span class="text-[11px] font-medium text-gray-400">Tema Soft:</span>
+            <button onclick="changeTheme('sage', '#4D9078', '#76C893')" title="Soft Sage" class="w-5 h-5 rounded-full bg-[#4D9078] ring-2 ring-offset-1 ring-[#4D9078]/40 transition hover:scale-110"></button>
+            <button onclick="changeTheme('lavender', '#7E6BB0', '#A594D1')" title="Soft Lavender" class="w-5 h-5 rounded-full bg-[#7E6BB0] transition hover:scale-110"></button>
+            <button onclick="changeTheme('peach', '#C87D65', '#E2A08A')" title="Soft Peach" class="w-5 h-5 rounded-full bg-[#C87D65] transition hover:scale-110"></button>
+            <button onclick="changeTheme('sky', '#4E89AE', '#7EB6D9')" title="Soft Sky" class="w-5 h-5 rounded-full bg-[#4E89AE] transition hover:scale-110"></button>
+          </div>
+
+          <!-- Clock -->
+          <div class="bg-white px-3.5 py-2 rounded-xl border border-gray-100 text-xs font-semibold text-gray-600 flex items-center gap-2 shadow-2xs">
+            <i data-lucide="clock" class="w-3.5 h-3.5 theme-text-primary"></i>
+            <span id="clock-display">--:--:--</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ============================================================== -->
+      <!-- MENU 1: BERANDA OVERVIEW                                       -->
+      <!-- ============================================================== -->
+      <div id="menu-beranda" class="menu-section space-y-6">
+        
+        <!-- 4 Kartu KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div class="soft-card p-5 transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-gray-400">Kualitas Udara (AQI)</span>
+              <div class="w-9 h-9 rounded-xl theme-bg-light theme-text-dark flex items-center justify-center">
+                <i data-lucide="wind" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <h3 id="kpi-aqi" class="text-2xl font-bold text-gray-800">22</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600">Sangat Bersih</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-2">PM2.5: <span id="kpi-pm25" class="font-semibold text-gray-600">5.8 µg/m³</span></p>
+          </div>
+
+          <div class="soft-card p-5 transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-gray-400">Produksi Solar AI</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
+                <i data-lucide="sun" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <h3 id="kpi-solar" class="text-2xl font-bold text-gray-800">144.2 kW</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600">+14.2%</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-2">Baterai Utama: <span id="kpi-bat" class="font-semibold text-gray-600">91%</span></p>
+          </div>
+
+          <div class="soft-card p-5 transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-gray-400">Serapan Karbon (CO₂)</span>
+              <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center">
+                <i data-lucide="sprout" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <h3 id="kpi-co2" class="text-2xl font-bold text-gray-800">1,310 kg</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-50 text-sky-600">Hari Ini</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-2">Setara <span class="font-semibold text-gray-600">61 pohon</span> dewasa</p>
+          </div>
+
+          <div class="soft-card p-5 transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-gray-400">Efisiensi Hidro & Irigasi</span>
+              <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-500 flex items-center justify-center">
+                <i data-lucide="droplets" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <h3 id="kpi-water" class="text-2xl font-bold text-gray-800">96.8%</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-600">Optimal</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-2">Kelembapan Tanah: <span id="kpi-soil" class="font-semibold text-gray-600">66%</span></p>
+          </div>
+        </div>
+
+        <!-- Baris Grafik Utama -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 soft-card p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="font-bold text-gray-800 text-base">Grafik Daya Bersih vs Beban Gedung (Real-Time)</h3>
+                <p class="text-xs text-gray-400">Streaming langsung setiap 2.5 detik dalam satuan kilowatt (kW)</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-medium">
+                <span class="flex items-center gap-1.5 text-gray-600"><span class="w-2.5 h-2.5 rounded-full theme-bg-primary"></span> Suplai Surya</span>
+                <span class="flex items-center gap-1.5 text-gray-600"><span class="w-2.5 h-2.5 rounded-full bg-[#6BA3BE]"></span> Beban Gedung</span>
+              </div>
+            </div>
+            <div class="h-72">
+              <canvas id="mainLiveChart"></canvas>
+            </div>
+          </div>
+
+          <div class="soft-card p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-gray-800 text-base">Distribusi Energi Zona</h3>
+              <p class="text-xs text-gray-400 mb-4">Alokasi otomatis oleh AI Load Balancer</p>
+            </div>
+            <div class="h-52 relative flex items-center justify-center">
+              <canvas id="zoneChart"></canvas>
+              <div class="absolute text-center pointer-events-none">
+                <span class="block text-xl font-bold text-gray-800">98.5%</span>
+                <span class="text-[11px] text-gray-400">Net-Zero</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-gray-100 text-xs text-gray-600">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full theme-bg-primary"></span>Bio-Dome (42%)</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#95D5B2]"></span>Server AI (28%)</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#6BA3BE]"></span>Hidroponik (18%)</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#E09F5A]"></span>Cadangan (12%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- MENU 2: ENERGI & SOLAR GRID                                    -->
+      <!-- ============================================================== -->
+      <div id="menu-energi" class="menu-section hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="soft-card p-5">
+            <span class="text-xs text-gray-400 font-semibold">Sudut Pelacakan Matahari (AI Tracker)</span>
+            <h4 class="text-2xl font-bold text-gray-800 mt-1">19.4° Azimuth</h4>
+            <p class="text-xs text-emerald-600 mt-2 font-medium">● Penyerapan radiasi 97.2% optimal</p>
+          </div>
+          <div class="soft-card p-5">
+            <span class="text-xs text-gray-400 font-semibold">Kapasitas Penyimpanan Baterai LFP</span>
+            <h4 class="text-2xl font-bold text-gray-800 mt-1">482 / 520 kWh</h4>
+            <p class="text-xs text-gray-500 mt-2">Estimasi cadangan mandiri: 18 Jam</p>
+          </div>
+          <div class="soft-card p-5">
+            <span class="text-xs text-gray-400 font-semibold">Ekspor Listrik Bersih ke Grid Kota</span>
+            <h4 class="text-2xl font-bold theme-text-primary mt-1">+54.8 kWh</h4>
+            <p class="text-xs text-gray-500 mt-2">Kredit karbon terakumulasi otomatis</p>
+          </div>
+        </div>
+
+        <div class="soft-card p-6">
+          <h3 class="font-bold text-gray-800 text-base mb-1">Performa Panel Surya per Sektor (kWh)</h3>
+          <p class="text-xs text-gray-400 mb-5">Perbandingan output aktual dengan target prediksi AI hari ini</p>
+          <div class="h-72">
+            <canvas id="solarBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- MENU 3: UDARA & MIKROKLIMAT                                    -->
+      <!-- ============================================================== -->
+      <div id="menu-mikroklimat" class="menu-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Radar Chart Kualitas Lingkungan -->
+          <div class="soft-card p-6">
+            <h3 class="font-bold text-gray-800 text-base mb-1">Indeks Keseimbangan Ekosistem</h3>
+            <p class="text-xs text-gray-400 mb-4">Analisis multi-parameter sensor Bio-Dome</p>
+            <div class="h-72">
+              <canvas id="ecoRadarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Status Sensor IoT -->
+          <div class="soft-card p-6">
+            <h3 class="font-bold text-gray-800 text-base mb-4">Status Node Sensor IoT Aktif</h3>
+            <div class="space-y-3">
+              <div class="p-4 rounded-xl bg-gray-50/80 flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-gray-800">Node #01 — Kanopi Hutan Vertikal</h4>
+                  <p class="text-xs text-gray-500 mt-0.5">Suhu: 24.2°C • Kelembapan: 68% • O₂: 21.4%</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600">Sehat</span>
+              </div>
+              <div class="p-4 rounded-xl bg-gray-50/80 flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-gray-800">Node #02 — Kolam Bio-Filtrasi Air Hujan</h4>
+                  <p class="text-xs text-gray-500 mt-0.5">pH: 7.1 • Kekeruhan: 1.2 NTU • Suhu Air: 22.8°C</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600">Optimal</span>
+              </div>
+              <div class="p-4 rounded-xl bg-gray-50/80 flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-gray-800">Node #03 — Ruang Server Pendingin Alami</h4>
+                  <p class="text-xs text-gray-500 mt-0.5">Suhu: 19.8°C • Aliran Udara: 420 CFM</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600">Stabil</span>
+              </div>
+              <div class="p-4 rounded-xl bg-gray-50/80 flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-gray-800">Node #04 — Rumah Kaca Hidroponik</h4>
+                  <p class="text-xs text-gray-500 mt-0.5">CO₂ Terkendali: 650 ppm • EC Nutrisi: 1.8 mS/cm</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600">Aktif</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- MENU 4: AI NEURAL CONTROL (INTERAKTIF)                         -->
+      <!-- ============================================================== -->
+      <div id="menu-ai-control" class="menu-section hidden space-y-6">
+        <div class="soft-card p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="font-bold text-gray-800 text-base">Kontrol Otomatisasi & Sakelar AI</h3>
+              <p class="text-xs text-gray-400">Aktifkan atau nonaktifkan modul otonom Green Center secara langsung</p>
+            </div>
+            <button onclick="runAiDiagnostic()" class="theme-bg-primary text-white px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-90 transition flex items-center gap-2 self-start">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Jalankan Kalibrasi Neural
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl border border-gray-100 flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">Smart Mist Irrigation</h4>
+                <p class="text-xs text-gray-500 mt-0.5">Penyiraman kabut otomatis saat kelembapan &lt; 60%</p>
+              </div>
+              <input type="checkbox" checked onchange="logAiToggle('Smart Mist Irrigation', this.checked)" class="w-5 h-5 accent-emerald-600 cursor-pointer">
+            </div>
+
+            <div class="p-4 rounded-2xl border border-gray-100 flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">Solar MPPT AI Tracking</h4>
+                <p class="text-xs text-gray-500 mt-0.5">Penyesuaian sudut panel surya berbasis prediksi awan</p>
+              </div>
+              <input type="checkbox" checked onchange="logAiToggle('Solar MPPT AI Tracking', this.checked)" class="w-5 h-5 accent-emerald-600 cursor-pointer">
+            </div>
+
+            <div class="p-4 rounded-2xl border border-gray-100 flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">Bio-Ventilation Louvers</h4>
+                <p class="text-xs text-gray-500 mt-0.5">Buka-tutup ventilasi alami untuk kurangi beban AC</p>
+              </div>
+              <input type="checkbox" checked onchange="logAiToggle('Bio-Ventilation Louvers', this.checked)" class="w-5 h-5 accent-emerald-600 cursor-pointer">
+            </div>
+
+            <div class="p-4 rounded-2xl border border-gray-100 flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">Eco-Compute Scheduler</h4>
+                <p class="text-xs text-gray-500 mt-0.5">Jadwalkan komputasi berat AI saat surplus energi surya</p>
+              </div>
+              <input type="checkbox" checked onchange="logAiToggle('Eco-Compute Scheduler', this.checked)" class="w-5 h-5 accent-emerald-600 cursor-pointer">
+            </div>
+          </div>
+
+          <div id="ai-diagnostic-banner" class="mt-5 p-4 rounded-xl theme-bg-light theme-text-dark text-xs font-medium hidden">
+            ✅ Kalibrasi selesai: Seluruh 24 node sensor sinkron dengan efisiensi energi meningkat +2.4%.
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- MENU 5: LOG & LAPORAN EMISI                                    -->
+      <!-- ============================================================== -->
+      <div id="menu-laporan" class="menu-section hidden space-y-6">
+        <div class="soft-card p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-bold text-gray-800 text-base">Riwayat Aktivitas & Keputusan AI Real-Time</h3>
+              <p class="text-xs text-gray-400">Catatan otomatis tindakan penghematan energi dan stabilisasi lingkungan</p>
+            </div>
+            <button onclick="exportCsvLog()" class="px-3.5 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-gray-700 flex items-center gap-2 self-start">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh CSV
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-100 text-[11px] font-bold text-gray-400 uppercase">
+                  <th class="py-3 px-3">Waktu</th>
+                  <th class="py-3 px-3">Modul / Zona</th>
+                  <th class="py-3 px-3">Keputusan Sistem AI</th>
+                  <th class="py-3 px-3 text-right">Dampak</th>
+                </tr>
+              </thead>
+              <tbody id="log-table-body" class="text-xs divide-y divide-gray-50">
+                <!-- Diisi otomatis oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- JAVASCRIPT TERPADU (FRONTEND + SIMULASI BACKEND REAL-TIME)     -->
+  <!-- ============================================================== -->
+  <script>
+    lucide.createIcons();
+
+    // 1. JAM REAL-TIME
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock-display').innerText = now.toLocaleTimeString('id-ID') + ' WIB';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 2. NAVIGASI MENU & SIDEBAR MOBILE
+    const menuMeta = {
+      'beranda': { title: 'Beranda Overview', sub: 'Ringkasan ekosistem hijau, efisiensi energi & sensor AI terpadu.' },
+      'energi': { title: 'Energi & Solar Grid', sub: 'Pemantauan panel surya, kapasitas baterai, dan distribusi microgrid.' },
+      'mikroklimat': { title: 'Udara & Mikroklimat', sub: 'Analisis kualitas udara, kelembapan, dan kesehatan node sensor IoT.' },
+      'ai-control': { title: 'AI Neural Control', sub: 'Pengaturan otomatisasi otonom dan kalibrasi mesin cerdas.' },
+      'laporan': { title: 'Log & Laporan Emisi', sub: 'Rekam jejak keputusan AI dan pengurangan emisi karbon.' }
+    };
+
+    function switchMenu(menuId, btn) {
+      document.querySelectorAll('.menu-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('menu-' + menuId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('header-title').innerText = menuMeta[menuId].title;
+      document.getElementById('header-subtitle').innerText = menuMeta[menuId].sub;
+
+      if (window.innerWidth < 1024) toggleMobileSidebar(false);
+    }
+
+    function toggleMobileSidebar(forceState) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-overlay');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = forceState !== undefined ? forceState : isClosed;
+
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // 3. INISIALISASI GRAFIK (CHART.JS)
+    Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+    Chart.defaults.color = '#94A3B8';
+
+    // Chart 1: Line Chart Real-time Beranda
+    const ctxMain = document.getElementById('mainLiveChart').getContext('2d');
+    const mainLiveChart = new Chart(ctxMain, {
+      type: 'line',
+      data: {
+        labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30'],
+        datasets: [
+          {
+            label: 'Suplai Surya (kW)',
+            data: [132, 136, 134, 141, 145, 142, 144],
+            borderColor: '#4D9078',
+            backgroundColor: 'rgba(77, 144, 120, 0.14)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3
+          },
+          {
+            label: 'Beban Gedung (kW)',
+            data: [92, 94, 90, 95, 97, 94, 93],
+            borderColor: '#6BA3BE',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            fill: false,
+            tension: 0.4,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#F1F5F9' }, min: 65 }
+        }
+      }
+    });
+
+    // Chart 2: Doughnut Distribusi Zona
+    const zoneChart = new Chart(document.getElementById('zoneChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Bio-Dome', 'Server AI', 'Hidroponik', 'Cadangan'],
+        datasets: [{
+          data: [42, 28, 18, 12],
+          backgroundColor: ['#4D9078', '#95D5B2', '#6BA3BE', '#E09F5A'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '75%',
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // Chart 3: Bar Chart Energi Solar per Sektor
+    const solarBarChart = new Chart(document.getElementById('solarBarChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Atap Utama', 'Kanopi Timur', 'Kanopi Barat', 'Carport Solar', 'Menara Angin'],
+        datasets: [
+          {
+            label: 'Aktual (kWh)',
+            data: [420, 310, 295, 180, 145],
+            backgroundColor: '#4D9078',
+            borderRadius: 8
+          },
+          {
+            label: 'Target AI (kWh)',
+            data: [400, 300, 290, 175, 140],
+            backgroundColor: '#E2E8F0',
+            borderRadius: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#F1F5F9' } }
+        }
+      }
+    });
+
+    // Chart 4: Radar Chart Mikroklimat
+    const ecoRadarChart = new Chart(document.getElementById('ecoRadarChart'), {
+      type: 'radar',
+      data: {
+        labels: ['Kemurnian Udara', 'Kelembapan Tanah', 'Efisiensi Air', 'Serapan CO₂', 'Stabilitas Suhu'],
+        datasets: [{
+          label: 'Skor Ekosistem (%)',
+          data: [96, 88, 94, 92, 95],
+          backgroundColor: 'rgba(77, 144, 120, 0.2)',
+          borderColor: '#4D9078',
+          pointBackgroundColor: '#4D9078'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { r: { min: 50, max: 100, ticks: { display: false } } },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // 4. PENGUBAH TEMA WARNA SOFT (Sinkron CSS & Chart)
+    function changeTheme(themeName, primaryHex, accentHex) {
+      document.body.setAttribute('data-theme', themeName);
+      
+      mainLiveChart.data.datasets[0].borderColor = primaryHex;
+      mainLiveChart.data.datasets[0].backgroundColor = primaryHex + '24';
+      mainLiveChart.update();
+
+      zoneChart.data.datasets[0].backgroundColor[0] = primaryHex;
+      zoneChart.data.datasets[0].backgroundColor[1] = accentHex;
+      zoneChart.update();
+
+      solarBarChart.data.datasets[0].backgroundColor = primaryHex;
+      solarBarChart.update();
+
+      ecoRadarChart.data.datasets[0].borderColor = primaryHex;
+      ecoRadarChart.data.datasets[0].backgroundColor = primaryHex + '33';
+      ecoRadarChart.data.datasets[0].pointBackgroundColor = primaryHex;
+      ecoRadarChart.update();
+    }
+
+    // 5. LOG AKTIVITAS & SIMULASI BACKEND REAL-TIME
+    const logHistory = [
+      { time: '10:28:12', zone: 'Bio-Dome Utara', action: 'Aktivasi kabut mikro otomatis (Kelembapan 61%)', impact: '+4.2% Efisiensi' },
+      { time: '10:25:40', zone: 'Solar Array A', action: 'Penyesuaian sudut tilt MPPT ke 19.4°', impact: '+3.8 kW' },
+      { time: '10:21:05', zone: 'Server Green AI', action: 'Pengalihan beban komputasi ke daya surya puncak', impact: '-12 kg CO₂' },
+      { time: '10:15:33', zone: 'Biofilter Air', action: 'Sirkulasi oksigen kolam biofilter selesai', impact: 'pH 7.1 Stabil' }
+    ];
+
+    function renderLogs() {
+      const tbody = document.getElementById('log-table-body');
+      tbody.innerHTML = logHistory.map(item => `
+        <tr class="hover:bg-gray-50/80 transition">
+          <td class="py-3 px-3 text-gray-400 font-medium">${item.time}</td>
+          <td class="py-3 px-3 font-semibold text-gray-700">${item.zone}</td>
+          <td class="py-3 px-3 text-gray-600">${item.action}</td>
+          <td class="py-3 px-3 text-right">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold theme-bg-light theme-text-dark">${item.impact}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+    renderLogs();
+
+    function addLogEntry(zone, action, impact) {
+      const now = new Date().toLocaleTimeString('id-ID');
+      logHistory.unshift({ time: now, zone, action, impact });
+      if (logHistory.length > 10) logHistory.pop();
+      renderLogs();
+    }
+
+    function logAiToggle(moduleName, isEnabled) {
+      addLogEntry('AI Control', `${moduleName} diubah menjadi ${isEnabled ? 'AKTIF' : 'NONAKTIF'}`, 'Manual Override');
+    }
+
+    function runAiDiagnostic() {
+      const banner = document.getElementById('ai-diagnostic-banner');
+      banner.classList.remove('hidden');
+      addLogEntry('Neural Engine', 'Kalibrasi menyeluruh 24 node sensor selesai', '+2.4% Optimal');
+      setTimeout(() => banner.classList.add('hidden'), 4500);
+    }
+
+    function exportCsvLog() {
+      let csv = 'Waktu,Zona,Keputusan AI,Dampak\n' + logHistory.map(r => `"${r.time}","${r.zone}","${r.action}","${r.impact}"`).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'laporan-ecomind-ai.csv';
+      a.click();
+    }
+
+    // Engine Simulasi Data Real-Time (Setiap 2.5 Detik)
+    let isLive = true;
+    let totalCarbon = 1310;
+
+    setInterval(() => {
+      if (!isLive) return;
+
+      const aqi = Math.floor(19 + Math.random() * 7);
+      const pm25 = (5.1 + Math.random() * 1.6).toFixed(1);
+      const solar = (139 + Math.random() * 12).toFixed(1);
+      const load = (89 + Math.random() * 8).toFixed(1);
+      const bat = Math.floor(89 + Math.random() * 4);
+      const soil = Math.floor(64 + Math.random() * 4);
+      totalCarbon += Math.floor(Math.random() * 2);
+
+      document.getElementById('kpi-aqi').innerText = aqi;
+      document.getElementById('kpi-pm25').innerText = `${pm25} µg/m³`;
+      document.getElementById('kpi-solar').innerText = `${solar} kW`;
+      document.getElementById('kpi-bat').innerText = `${bat}%`;
+      document.getElementById('kpi-co2').innerText = `${totalCarbon.toLocaleString('id-ID')} kg`;
+      document.getElementById('kpi-soil').innerText = `${soil}%`;
+
+      const timeLabel = new Date().toLocaleTimeString('id-ID', { minute: '2-digit', second: '2-digit' });
+      mainLiveChart.data.labels.push(timeLabel);
+      mainLiveChart.data.datasets[0].data.push(solar);
+      mainLiveChart.data.datasets[1].data.push(load);
+
+      if (mainLiveChart.data.labels.length > 9) {
+        mainLiveChart.data.labels.shift();
+        mainLiveChart.data.datasets[0].data.shift();
+        mainLiveChart.data.datasets[1].data.shift();
+      }
+      mainLiveChart.update();
+    }, 2500);
+
+    function toggleStream() {
+      isLive = !isLive;
+      document.getElementById('stream-status-text').innerText = isLive ? 'LIVE 2.5s' : 'DIJEDA';
+      document.getElementById('btn-toggle-stream').innerHTML = isLive
+        ? '<i data-lucide="pause" class="w-3.5 h-3.5"></i> Jeda Pembaruan'
+        : '<i data-lucide="play" class="w-3.5 h-3.5"></i> Lanjutkan Live';
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
